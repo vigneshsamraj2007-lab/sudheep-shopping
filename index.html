@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUDHEEP Shopping</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3e9;font-family:Arial,sans-serif;color:#183b28}
+header{background:#174d32;color:white;text-align:center;padding:22px 10px;border-bottom:4px solid #d6ad45}
+header h1{color:#e6c46a;margin:5px}
+.search{width:92%;padding:13px;margin:15px 4%;border:1px solid #ccc;border-radius:10px}
+h2{padding:0 15px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:white;padding:12px;border-radius:12px;text-align:center;box-shadow:0 2px 6px #ccc}
+.pic{font-size:42px;padding:12px}
+.price{font-weight:bold;color:#174d32}
+button{background:#174d32;color:white;border:0;padding:11px;border-radius:8px;cursor:pointer}
+.cart{background:#fff;margin:15px;padding:15px;border-radius:12px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ddd}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:35px">🌿</div>
+<h1>SUDHEEP</h1>
+<h3>சுதீப் நாட்டு மருந்து கடை</h3>
+<p>HERBAL & TRADITIONAL PRODUCTS</p>
+</header>
+
+<input class="search" id="search"
+placeholder="பொருட்களைத் தேடுங்கள்..."
+oninput="showProducts()">
+
+<h2>எங்கள் பொருட்கள்</h2>
+<div class="products" id="products"></div>
+
+<div class="cart">
+<h2>🛒 உங்கள் Cart</h2>
+<div id="cart"></div>
+<h3 id="total">மொத்தம்: ₹0</h3>
+<button onclick="checkout()">WhatsApp மூலம் Order</button>
+</div>
+
+<footer>
+SUDHEEP NATTU MARUNTHU KADAI<br>
+NANGAVALLI - 636454
+</footer>
+
+<script>
+const items=[
+{name:"அதிமதுரப் பொடி",price:100,icon:"🌿"},
+{name:"பனங்கற்கண்டு",price:80,icon:"🍬"},
+{name:"சாம்பிராணி",price:60,icon:"🪔"},
+{name:"மூலிகை எண்ணெய்",price:150,icon:"🧴"},
+{name:"நாட்டு மூலிகைகள்",price:120,icon:"🍃"},
+{name:"தானிய வகைகள்",price:90,icon:"🌾"}
+];
+
+let cart=JSON.parse(localStorage.getItem("sudheepCart")||"{}");
+
+function showProducts(){
+let q=document.getElementById("search").value;
+document.getElementById("products").innerHTML=
+items.filter(p=>p.name.includes(q)).map((p,i)=>`
+<div class="card">
+<div class="pic">${p.icon}</div>
+<b>${p.name}</b>
+<p class="price">₹${p.price}</p>
+<button onclick="addItem('${p.name}')">Add to Cart</button>
+</div>`).join("");
+}
+
+function addItem(name){
+cart[name]=(cart[name]||0)+1;
+saveCart();
+}
+
+function saveCart(){
+localStorage.setItem("sudheepCart",JSON.stringify(cart));
+showCart();
+}
+
+function showCart(){
+let html="";
+let total=0;
+for(let name in cart){
+let p=items.find(x=>x.name===name);
+if(!p)continue;
+let amount=p.price*cart[name];
+total+=amount;
+html+=`<div class="item">
+<span>${name} × ${cart[name]}</span>
+<span>₹${amount}
+<button onclick="removeItem('${name}')">−</button></span>
+</div>`;
+}
+document.getElementById("cart").innerHTML=html||"Cart காலியாக உள்ளது";
+document.getElementById("total").innerText="மொத்தம்: ₹"+total;
+}
+
+function removeItem(name){
+cart[name]--;
+if(cart[name]<=0)delete cart[name];
+saveCart();
+}
+
+function checkout(){
+if(Object.keys(cart).length===0){
+alert("முதலில் பொருட்களை Cart-ல் சேர்க்கவும்");
+return;
+}
+let name=prompt("உங்கள் பெயர்:");
+if(!name)return;
+let address=prompt("உங்கள் முகவரி:");
+if(!address)return;
+
+let message="SUDHEEP ORDER\nபெயர்: "+name+
+"\nமுகவரி: "+address+"\nபொருட்கள்:\n";
+for(let item in cart){
+message+=item+" x "+cart[item]+"\n";
+}
+message+=document.getElementById("total").innerText;
+
+let phone="916383330365";
+window.open("https://wa.me/"+phone+
+"?text="+encodeURIComponent(message),"_blank");
+}
+
+showProducts();
+showCart();
+</script>
+</body>
+</html>
